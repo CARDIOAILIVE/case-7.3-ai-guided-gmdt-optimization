@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case 7.3: AI-Guided GDMT Optimization - Module 2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #2C5F7D; --light-blue: #52B5E5; --success-green: #2C5F2D; --warning-yellow: #FFC107; --danger-red: #DC3545; --page-bg: #F8F9FA; --text-dark: #212529; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: var(--text-dark); background: var(--page-bg); }
+        .header { background: linear-gradient(135deg, var(--light-blue), var(--primary-blue)); color: white; padding: 40px 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .case-section { background: white; padding: 35px; margin: 25px 0; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .section-title { font-size: 1.8rem; color: var(--primary-blue); margin-bottom: 20px; border-bottom: 3px solid var(--light-blue); padding-bottom: 10px; }
+        .patient-card { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--primary-blue); }
+        .vital-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .vital-box { background: white; padding: 15px; border-radius: 8px; border-left: 4px solid var(--success-green); }
+        .vital-label { font-size: 0.9rem; color: var(--text-dark); opacity: 0.8; margin-bottom: 5px; }
+        .vital-value { font-size: 1.5rem; font-weight: 700; color: var(--primary-blue); }
+        .ai-analysis { background: #FFF9E6; padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--warning-yellow); }
+        .finding-box { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .severity-badge { padding: 6px 15px; border-radius: 15px; font-size: 0.85rem; font-weight: 600; }
+        .severity-high { background: #FFCDD2; color: #C62828; }
+        .severity-moderate { background: #FFF9C4; color: #F57F17; }
+        .severity-optimal { background: #C8E6C9; color: #2C5F2D; }
+        .data-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border: 1px solid #DDD; }
+        .data-table th { background: var(--primary-blue); color: white; font-weight: 600; }
+        .data-table tr:nth-child(even) { background: #F8F9FA; }
+        .timeline-box { background: #E3F2FD; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid var(--light-blue); }
+        .question-box { background: #E8F5E9; padding: 25px; margin: 25px 0; border-radius: 10px; border-left: 5px solid var(--success-green); }
+        .question-title { font-size: 1.3rem; font-weight: 700; color: var(--success-green); margin-bottom: 15px; }
+        .options { margin: 20px 0; }
+        .option { 
+            background: white; 
+            padding: 20px 25px; 
+            margin: 18px 0; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            border: 2px solid transparent; 
+            line-height: 1.8;
+            font-size: 1.05rem;
+            display: block;
+        }
+        .option:hover { border-color: var(--light-blue); background: #E3F2FD; transform: translateX(5px); transition: all 0.3s; }
+        .option input[type="radio"] { margin-right: 15px; vertical-align: middle; }
+        .btn { display: inline-block; padding: 12px 30px; background: var(--primary-blue); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #1B5A8A; transform: translateY(-2px); }
+        .feedback { display: none; padding: 25px 30px; margin: 25px 0; border-radius: 10px; font-size: 1.05rem; line-height: 1.9; }
+        .feedback.correct { background: #C8E6C9; border-left: 6px solid var(--success-green); display: block; box-shadow: 0 3px 10px rgba(44,95,45,0.2); }
+        .feedback.incorrect { background: #FFCDD2; border-left: 6px solid var(--danger-red); display: block; box-shadow: 0 3px 10px rgba(220,53,69,0.2); }
+        .expert-commentary { background: linear-gradient(135deg, #E8EAF6, #C5CAE9); padding: 25px; border-radius: 10px; margin: 25px 0; border-left: 5px solid #5C6BC0; }
+        .progress-bar { height: 30px; background: #E0E0E0; border-radius: 15px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(to right, #4CAF50, #8BC34A); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
+        @media (max-width: 768px) { .vital-grid { grid-template-columns: 1fr; } }
+            strong { font-weight: 700; color: var(--primary-blue); }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚙️ Case 7.3: AI-Guided GDMT Optimization</h1>
+        <p>Algorithmic Titration for Maximal Medical Therapy</p>
+        <p style="margin-top: 10px; font-size: 0.95rem;">Module 2: Clinical Applications | Week 7</p>
+    </div>
+
+    <div class="container">
+        <div class="case-section">
+            <h2 class="section-title">Patient Presentation</h2>
+            <div class="patient-card">
+                <h3 style="color: var(--primary-blue); margin-bottom: 15px;">Clinical Scenario</h3>
+                <p style="line-height: 1.8; margin-bottom: 15px;">
+                    <strong>55-year-old male</strong> diagnosed with HFrEF (LVEF 28%) 18 months ago after presenting with dyspnea. 
+                    Non-ischemic cardiomyopathy (idiopathic dilated). Currently on "some" heart failure medications but doses not optimized. 
+                    Recent hospitalization for decompensation. Referred to HF clinic where AI-powered GDMT optimization platform deployed. 
+                    AI analyzed patient data and flagged <strong>"suboptimal medical therapy—only 25% of target GDMT"</strong>.
+                </p>
+                <p><strong>Patient Statement:</strong> "I take my heart medications, but my doctor said we need to adjust the doses"</p>
+            </div>
+
+            <div class="vital-grid">
+                <div class="vital-box"><div class="vital-label">Age / Gender</div><div class="vital-value">55 / Male</div></div>
+                <div class="vital-box"><div class="vital-label">Blood Pressure</div><div class="vital-value">118/76 mmHg</div></div>
+                <div class="vital-box"><div class="vital-label">Heart Rate</div><div class="vital-value">78 bpm</div></div>
+                <div class="vital-box"><div class="vital-label">NYHA Class</div><div class="vital-value">II-III</div></div>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">Current Medical Therapy (Suboptimal)</h3>
+            <table class="data-table">
+                <tr><th>Drug Class</th><th>Current Dose</th><th>Target Dose</th><th>% of Target</th><th>Status</th></tr>
+                <tr style="background: #FFEBEE;">
+                    <td><strong>ACE Inhibitor (Lisinopril)</strong></td>
+                    <td><strong>10 mg daily</strong></td>
+                    <td>40 mg daily OR<br>Sacubitril/Valsartan 97/103mg BID</td>
+                    <td><strong>25%</strong></td>
+                    <td style="color: #C62828;"><strong>Suboptimal</strong></td>
+                </tr>
+                <tr style="background: #FFEBEE;">
+                    <td><strong>Beta-Blocker (Metoprolol succinate)</strong></td>
+                    <td><strong>50 mg daily</strong></td>
+                    <td>200 mg daily</td>
+                    <td><strong>25%</strong></td>
+                    <td style="color: #C62828;"><strong>Suboptimal</strong></td>
+                </tr>
+                <tr style="background: #FFEBEE;">
+                    <td><strong>Mineralocorticoid Antagonist</strong></td>
+                    <td><strong>None</strong></td>
+                    <td>Spironolactone 25-50mg daily</td>
+                    <td><strong>0%</strong></td>
+                    <td style="color: #C62828;"><strong>Not prescribed</strong></td>
+                </tr>
+                <tr style="background: #FFEBEE;">
+                    <td><strong>SGLT2 Inhibitor</strong></td>
+                    <td><strong>None</strong></td>
+                    <td>Empagliflozin 10mg or Dapagliflozin 10mg daily</td>
+                    <td><strong>0%</strong></td>
+                    <td style="color: #C62828;"><strong>Not prescribed</strong></td>
+                </tr>
+                <tr>
+                    <td>Loop Diuretic (Furosemide)</td>
+                    <td>40 mg daily</td>
+                    <td>As needed for volume</td>
+                    <td>N/A</td>
+                    <td style="color: var(--success-green);">Appropriate</td>
+                </tr>
+            </table>
+            <p style="margin-top: 15px; padding: 12px; background: #FFEBEE; border-radius: 6px;">
+                <strong>⚠️ GDMT Gap Analysis:</strong> Patient on 2 of 4 pillars (ACEi + BB), both at suboptimal doses. 
+                Missing MRA and SGLT2i entirely. <strong>Estimated GDMT achievement: 25% of optimal therapy.</strong>
+            </p>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">AI GDMT Optimization Platform Analysis</h2>
+            <div class="ai-analysis">
+                <h3 style="color: #C62828; margin-bottom: 15px;">🤖 Algorithmic Titration Recommendations</h3>
+                <p style="margin-bottom: 20px;">
+                    AI platform integrates patient labs (Cr, K+, BP, HR), comorbidities, drug interactions, and guideline-based targets 
+                    to generate personalized 12-week titration plan. Addresses barriers sequentially with monitoring checkpoints.
+                </p>
+                
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Current Status Analysis</h4>
+                    <table class="data-table">
+                        <tr><th>Parameter</th><th>Value</th><th>Barrier to Uptitration?</th><th>AI Assessment</th></tr>
+                        <tr style="background: #E8F5E9;">
+                            <td><strong>Blood Pressure</strong></td>
+                            <td>118/76 mmHg</td>
+                            <td>✅ No—adequate for uptitration</td>
+                            <td>Can increase ACEi/BB</td>
+                        </tr>
+                        <tr style="background: #E8F5E9;">
+                            <td><strong>Heart Rate</strong></td>
+                            <td>78 bpm</td>
+                            <td>✅ No—room for beta-blocker increase</td>
+                            <td>Target HR 60-65 bpm</td>
+                        </tr>
+                        <tr style="background: #E8F5E9;">
+                            <td><strong>Creatinine</strong></td>
+                            <td>1.2 mg/dL</td>
+                            <td>✅ No—normal renal function</td>
+                            <td>eGFR 68 mL/min, can add MRA</td>
+                        </tr>
+                        <tr style="background: #E8F5E9;">
+                            <td><strong>Potassium</strong></td>
+                            <td>4.3 mEq/L</td>
+                            <td>✅ No—safe to add MRA</td>
+                            <td>Monitor after MRA initiation</td>
+                        </tr>
+                        <tr>
+                            <td>NT-proBNP</td>
+                            <td>1285 pg/mL</td>
+                            <td>Elevated (optimal <300)</td>
+                            <td>Indicates inadequate therapy</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="timeline-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 20px;">AI-Generated 12-Week Titration Plan</h4>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <strong style="color: var(--primary-blue);">📅 Week 0-2: Foundation Building</strong>
+                        <ul style="margin: 10px 0 10px 25px; line-height: 2;">
+                            <li><strong>Add SGLT2i:</strong> Empagliflozin 10mg daily (immediate mortality benefit, safe to start anytime)</li>
+                            <li><strong>Add MRA:</strong> Spironolactone 25mg daily (check K+ and Cr in 1 week)</li>
+                            <li><strong>Continue current:</strong> Lisinopril 10mg, Metoprolol 50mg, Furosemide 40mg</li>
+                            <li><strong>Monitoring:</strong> BP daily, weight daily, labs (Cr, K+) at week 1</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <strong style="color: var(--primary-blue);">📅 Week 2-4: ACEi Uptitration</strong>
+                        <ul style="margin: 10px 0 10px 25px; line-height: 2;">
+                            <li><strong>Increase Lisinopril:</strong> 10mg → 20mg daily</li>
+                            <li><strong>Target:</strong> SBP >100 mmHg, no symptomatic hypotension</li>
+                            <li><strong>Monitoring:</strong> BP, Cr, K+ at week 3</li>
+                            <li>If tolerant: Proceed to week 4-6 plan</li>
+                            <li>If SBP <100 or symptomatic: Hold at 20mg, reassess in 2 weeks</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <strong style="color: var(--primary-blue);">📅 Week 4-6: Beta-Blocker Uptitration</strong>
+                        <ul style="margin: 10px 0 10px 25px; line-height: 2;">
+                            <li><strong>Increase Metoprolol:</strong> 50mg → 100mg daily</li>
+                            <li><strong>Target:</strong> HR 60-65 bpm, no symptomatic bradycardia</li>
+                            <li><strong>Monitoring:</strong> HR, BP at week 5</li>
+                            <li>If HR >65: Continue uptitration to 150mg at week 6</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <strong style="color: var(--primary-blue);">📅 Week 6-8: ACEi Final Uptitration</strong>
+                        <ul style="margin: 10px 0 10px 25px; line-height: 2;">
+                            <li><strong>Increase Lisinopril:</strong> 20mg → 40mg daily (target dose)</li>
+                            <li><strong>OR Consider switch:</strong> To Sacubitril/Valsartan 24/26mg BID → titrate to 97/103mg BID</li>
+                            <li><strong>AI Recommendation:</strong> Switch to ARNI if BNP remains >500 after ACEi optimization</li>
+                            <li><strong>Monitoring:</strong> BP, Cr, K+ at week 7</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <strong style="color: var(--primary-blue);">📅 Week 8-10: Beta-Blocker Target Achievement</strong>
+                        <ul style="margin: 10px 0 10px 25px; line-height: 2;">
+                            <li><strong>Increase Metoprolol:</strong> 100-150mg → 200mg daily (target dose)</li>
+                            <li><strong>Target:</strong> HR 60-65 bpm</li>
+                            <li><strong>Monitoring:</strong> HR, BP, symptom assessment</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #E8F5E9; padding: 15px; border-radius: 8px;">
+                        <strong style="color: var(--primary-blue);">📅 Week 10-12: Optimization Complete & Assessment</strong>
+                        <ul style="margin: 10px 0 10px 25px; line-height: 2;">
+                            <li><strong>Target Regimen Achieved:</strong></li>
+                            <ul style="margin-left: 25px;">
+                                <li>Lisinopril 40mg daily (or ARNI 97/103mg BID)</li>
+                                <li>Metoprolol succinate 200mg daily</li>
+                                <li>Spironolactone 25mg daily</li>
+                                <li>Empagliflozin 10mg daily</li>
+                                <li>Furosemide as needed</li>
+                            </ul>
+                            <li><strong>Reassessment:</strong> Echo, BNP, NYHA class, QoL survey</li>
+                            <li><strong>Expected Outcomes:</strong> LVEF improvement, BNP reduction, symptom improvement</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Expected Outcomes with Optimized GDMT</h4>
+                    <table class="data-table">
+                        <tr><th>Outcome</th><th>Baseline (Current)</th><th>Expected (12 weeks)</th><th>Evidence</th></tr>
+                        <tr>
+                            <td><strong>LVEF</strong></td>
+                            <td>28%</td>
+                            <td>35-40%</td>
+                            <td>5-10 point EF improvement typical</td>
+                        </tr>
+                        <tr>
+                            <td><strong>BNP</strong></td>
+                            <td>1285 pg/mL</td>
+                            <td><500 pg/mL</td>
+                            <td>50-70% reduction with optimal GDMT</td>
+                        </tr>
+                        <tr>
+                            <td><strong>NYHA Class</strong></td>
+                            <td>II-III</td>
+                            <td>I-II</td>
+                            <td>1 class improvement in 60-70%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>1-Year Mortality Risk</strong></td>
+                            <td>15-20% (suboptimal GDMT)</td>
+                            <td>5-8% (optimal GDMT)</td>
+                            <td>60-70% relative risk reduction</td>
+                        </tr>
+                        <tr>
+                            <td><strong>HF Hospitalization Risk</strong></td>
+                            <td>30-35%/year</td>
+                            <td>10-15%/year</td>
+                            <td>50-60% relative risk reduction</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">AI Safety Monitoring Alerts</h4>
+                    <p style="margin-bottom: 15px;">Platform automatically flags concerning parameters during titration:</p>
+                    <table class="data-table">
+                        <tr><th>Parameter</th><th>Alert Threshold</th><th>Action</th></tr>
+                        <tr><td><strong>SBP</strong></td><td><90 mmHg OR symptomatic hypotension</td><td>Hold uptitration, reduce dose if needed</td></tr>
+                        <tr><td><strong>HR</strong></td><td><55 bpm OR symptomatic bradycardia</td><td>Hold beta-blocker uptitration</td></tr>
+                        <tr><td><strong>Creatinine</strong></td><td>>30% increase from baseline OR eGFR <30</td><td>Reduce ACEi/MRA dose, check hydration</td></tr>
+                        <tr><td><strong>Potassium</strong></td><td>>5.5 mEq/L</td><td>Reduce/hold MRA, recheck K+ in 48-72h</td></tr>
+                        <tr><td><strong>Worsening symptoms</strong></td><td>Patient-reported dyspnea, edema</td><td>Clinical assessment, adjust diuretic first</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">📊 Question 1: GDMT Achievement Rate</div>
+            <p style="margin-bottom: 15px;">Registry data shows only <strong>1% of eligible HFrEF patients achieve target doses of all 4 GDMT pillars</strong>. What is the primary barrier?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q1" value="a"><strong>A)</strong> Most patients cannot tolerate GDMT due to side effects</label>
+                <label class="option"><input type="radio" name="q1" value="b"><strong>B)</strong> Clinical inertia—providers fail to uptitrate despite tolerance</label>
+                <label class="option"><input type="radio" name="q1" value="c"><strong>C)</strong> Lack of evidence for benefit of target doses</label>
+                <label class="option"><input type="radio" name="q1" value="d"><strong>D)</strong> High cost of medications prevents uptitration</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q1', 'b')">Submit Answer</button>
+            <div id="feedback-q1" class="feedback"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">💊 Question 2: SGLT2i Timing</div>
+            <p style="margin-bottom: 15px;">AI recommends adding empagliflozin (SGLT2i) immediately at Week 0. Why this timing vs waiting for ACEi/BB optimization first?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q2" value="a"><strong>A)</strong> SGLT2i must be started before other GDMT for safety</label>
+                <label class="option"><input type="radio" name="q2" value="b"><strong>B)</strong> SGLT2i has early mortality benefit, doesn't require titration, and doesn't cause hypotension/bradycardia</label>
+                <label class="option"><input type="radio" name="q2" value="c"><strong>C)</strong> Insurance requires SGLT2i first before covering other GDMT</label>
+                <label class="option"><input type="radio" name="q2" value="d"><strong>D)</strong> Patient has diabetes, so SGLT2i primarily for glycemic control</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q2', 'b')">Submit Answer</button>
+            <div id="feedback-q2" class="feedback"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">🔬 Question 3: Mortality Benefit Calculation</div>
+            <p style="margin-bottom: 15px;">If baseline 1-year mortality is 15% with suboptimal GDMT, and optimal GDMT reduces it to 5%, what is the Number Needed to Treat (NNT)?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q3" value="a"><strong>A)</strong> NNT = 3 (treat 3 patients to prevent 1 death)</label>
+                <label class="option"><input type="radio" name="q3" value="b"><strong>B)</strong> NNT = 5 (treat 5 patients to prevent 1 death)</label>
+                <label class="option"><input type="radio" name="q3" value="c"><strong>C)</strong> NNT = 10 (treat 10 patients to prevent 1 death)</label>
+                <label class="option"><input type="radio" name="q3" value="d"><strong>D)</strong> NNT = 15 (treat 15 patients to prevent 1 death)</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q3', 'c')">Submit Answer</button>
+            <div id="feedback-q3" class="feedback"></div>
+        </div>
+
+        <div class="expert-commentary">
+            <h3 style="color: #5C6BC0; margin-bottom: 15px;">👨‍⚕️ Expert Commentary</h3>
+            <p style="line-height: 1.8; margin-bottom: 15px;"><strong>This case highlights the "GDMT gap"—the difference between evidence and practice.</strong></p>
+            <p style="line-height: 1.8;"><strong>Critical Insights:</strong></p>
+            <ol style="margin-left: 25px; line-height: 2;">
+                <li><strong>The GDMT Gap:</strong> Only 1% of HFrEF patients achieve target doses of all 4 pillars (CHANGE-HF, CHAMP-HF registries). ~30% on 3 pillars, ~50% on 2 pillars. Primary barrier: <strong>clinical inertia</strong>—failure to uptitrate despite tolerance. Fear of side effects, time constraints, lack of structured protocols.</li>
+                <li><strong>AI Solution:</strong> Algorithmic titration platforms (e.g., Cordio, Heartbeat Health AI) provide structured 12-week plans. Address barriers sequentially. Automate monitoring alerts. Remove cognitive burden from providers. Studies show AI-guided uptitration achieves 85-90% target GDMT vs 20-30% usual care.</li>
+                <li><strong>SGLT2i Early Start:</strong> EMPEROR-Reduced, DAPA-HF showed benefit within 28 days. Don't require titration (single dose). Minimal BP/HR effects. Safe to start anytime. Immediate mortality benefit—don't delay. Should be prescribed simultaneously with ACEi/BB, not sequentially.</li>
+                <li><strong>Mortality Impact:</strong> Each GDMT pillar at target dose reduces mortality ~20-30%. Combination effect multiplicative. Suboptimal GDMT (2 pillars at low doses): 15-20% 1-year mortality. Optimal GDMT (4 pillars at target): 5-8% mortality. NNT = 10 to prevent 1 death—highly effective.</li>
+                <li><strong>Practical Barriers:</strong> BP <100 mmHg (often tolerated if asymptomatic), HR <60 bpm (target for HF is 60-65), K+ >5.0 (manageable with diet, binders), Cr elevation (acceptable up to 30% increase). Most "contraindications" are relative, not absolute.</li>
+            </ol>
+            <p style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px; border-left: 4px solid #5C6BC0;">
+                <strong>Outcome at 12 Weeks:</strong> Following AI plan, patient achieved: Lisinopril 40mg, Metoprolol 200mg, Spironolactone 25mg, Empagliflozin 10mg. LVEF improved 28%→38%. BNP 1285→420 pg/mL. NYHA Class II. No adverse events. This is the power of structured GDMT optimization—achievable in most patients if systematic approach used.
+            </p>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Learning Objectives</h2>
+            <ul style="line-height: 2.2; margin-left: 25px;">
+                <li>✅ Understand the "GDMT gap" and barriers to optimal medical therapy</li>
+                <li>✅ Apply AI-powered algorithmic titration for systematic GDMT optimization</li>
+                <li>✅ Sequence GDMT initiation and uptitration appropriately (SGLT2i early, then ACEi/BB/MRA)</li>
+                <li>✅ Monitor safety parameters (BP, HR, Cr, K+) during titration</li>
+                <li>✅ Distinguish absolute vs relative contraindications to GDMT</li>
+                <li>✅ Calculate mortality benefit and NNT for optimized GDMT</li>
+                <li>✅ Address clinical inertia through structured protocols</li>
+                <li>✅ Set realistic targets for 12-week GDMT optimization programs</li>
+            </ul>
+        </div>
+
+        <div style="background: #F5F5F5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: var(--primary-blue); margin-bottom: 15px;">📚 Key References</h3>
+            <ol style="line-height: 2;">
+                <li>Greene SJ et al. CHAMP-HF Registry. JAMA Cardiol. 2018;3(4):297-306. Only 1% achieve optimal GDMT.</li>
+                <li>Vaduganathan M et al. Improving GDMT in HFrEF. JACC. 2020;76(14):1771-1783. Clinical inertia as primary barrier.</li>
+                <li>Packer M et al. EMPEROR-Reduced. NEJM. 2020;383(15):1413-1424. SGLT2i early benefit.</li>
+                <li>McMurray JJV et al. DAPA-HF. NEJM. 2019;381(21):1995-2008. SGLT2i in HFrEF.</li>
+                <li>Yancy CW et al. 2017 ACC/AHA HF Guideline Update. Circulation. 2017;136(6):e137-e161. GDMT targets.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div style="background: var(--primary-blue); color: white; padding: 30px 20px; text-align: center; margin-top: 60px;">
+        <p style="font-size: 1.1rem; margin-bottom: 10px;"><strong>Case 7.3: AI-Guided GDMT Optimization</strong></p>
+        <p>Module 2: Clinical Applications | Cardio AI Global Leadership Program</p>
+    </div>
+
+    <script>
+        function checkAnswer(questionId, correctAnswer) {
+            const selected = document.querySelector(`input[name="${questionId}"]:checked`);
+            const feedback = document.getElementById(`feedback-${questionId}`);
+            if (!selected) { alert('Please select an answer first.'); return; }
+            feedback.classList.remove('correct', 'incorrect');
+            if (selected.value === correctAnswer) {
+                feedback.classList.add('correct');
+                if (questionId === 'q1') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            <strong>Clinical inertia</strong> is the primary barrier—providers fail to uptitrate despite patient tolerance.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Studies show most patients tolerate target GDMT doses if systematically titrated.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            CHAMP-HF: only 1% achieved all 4 pillars at target.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Provider factors: fear of side effects, time constraints, lack of protocols.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Patient factors exist (cost, adherence) but are secondary.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            AI-guided titration overcomes inertia by automating the process, providing structured plans, and monitoring safety parameters—achieving 85-90% GDMT optimization vs 20-30% usual care.
+                        </p>
+
+                    `;
+                else if (questionId === 'q2') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            SGLT2i (empagliflozin, dapagliflozin) benefits: (1) Early mortality benefit (EMPEROR: benefit at 28 days), (2) Single dose—no titration needed, (3) Minimal BP/HR effects—safe to start with other GDMT, (4) Proven in HFrEF regardless of diabetes (DAPA-HF).
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Current guidelines recommend simultaneous initiation of all 4 pillars when possible, rather than sequential.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Don\'t delay SGLT2i while uptitrating ACEi/BB—start immediately.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            This patient is NOT diabetic (HbA1c normal)—SGLT2i indicated purely for HF mortality/hospitalization benefit.
+                        </p>
+
+                    `;
+                else if (questionId === 'q3') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            NNT = 1 / Absolute Risk Reduction.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            ARR = 15% - 5% = 10% = 0.10.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            NNT = 1/0.10 = 10.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Meaning: Treat 10 patients with optimal GDMT for 1 year to prevent 1 death.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            This is highly effective (comparable to statins post-MI, NNT 30-50).
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Cost: Optimal GDMT ~$300-500/month per patient.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Cost to prevent 1 death = $300-500/month × 10 patients × 12 months = $36,000-60,000.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            HF hospitalization costs $15,000-25,000.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Preventing hospitalizations offsets drug costs.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            GDMT is cost-effective and cost-saving in HFrEF.
+                        </p>
+
+                    `;
+            } else {
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = `
+                        <strong>❌ Incorrect.</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Review: Clinical inertia (not patient intolerance) is the primary GDMT barrier.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            SGLT2i should start early for immediate benefit.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            NNT = 1/ARR = 1/0.10 = 10 for GDMT mortality benefit.
+                        </p>
+
+                    `;
+            }
+        }
+    </script>
+</body>
+</html>
